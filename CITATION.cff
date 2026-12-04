@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Exact Higher-Order Separation Constants for Sums of Radicals (SSRExact)"
+message: "If you use these Lean 4 formalizations or results, please cite this work."
+type: software
+authors:
+  - family-names: Besevic
+    given-names: Ivan
+repository-code: "https://github.com/ivan-fr/ssr-exact-higher-order"
+license: MIT
+date-released: "2026-12-04"
+keywords:
+  - sum of square roots
+  - sums of r-th roots
+  - Prouhet-Tarry-Escott
+  - Walsh-Hadamard Parseval
+  - Galois norm bounds
+  - Lean 4
+  - formal verification
