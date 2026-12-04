@@ -71,7 +71,7 @@ def check_pillar1_k4_exact() -> None:
 
 
 def check_pillar2_rth_roots() -> None:
-    print("[2/5] Verifying Pillar 2: Unified Exact Constants C_k(1/r) for All r-th Roots...")
+    print("[2/5] Verifying Pillar 2: Unified Exact Constants & Full Uniform k=4 Window for r-th Roots...")
     expected = {
         2: (Fraction(1, 4), Fraction(3, 4), Fraction(45, 8)),
         3: (Fraction(2, 9), Fraction(20, 27), Fraction(160, 27)),
@@ -92,7 +92,27 @@ def check_pillar2_rth_roots() -> None:
         lb = c4_dec * dec_rpow(m + 7, 1 - 4 * r, r)
         ub = c4_dec * dec_rpow(m, 1 - 4 * r, r)
         assert lb <= delta <= ub, f"r={r} two-sided k=4 failed"
-    print("      OK (verified exact rational constants and 80-digit two-sided bounds for r = 2..10)")
+    # Exhaustive brute-force check of full uniform k=4 window (all PTE + non-PTE pairs) for r=2,3,4
+    checked_pairs = 0
+    for r in (2, 3, 4):
+        c4_val = 6 * (r - 1) * (2 * r - 1) * (3 * r - 1) / (r**4)
+        for m, L in [(36, 2), (81, 3), (256, 4)]:
+            assert L**4 <= m
+            roots = [(m + u) ** (1.0 / r) for u in range(L + 1)]
+            sums = sorted(
+                roots[i] + roots[j] + roots[k] + roots[l]
+                for i in range(L + 1)
+                for j in range(i, L + 1)
+                for k in range(j, L + 1)
+                for l in range(k, L + 1)
+            )
+            lb = c4_val * ((m + L) ** (1.0 / r - 4.0))
+            for idx in range(len(sums) - 1):
+                gap = sums[idx + 1] - sums[idx]
+                if gap > 1e-12:
+                    assert gap >= lb * (1.0 - 1e-11), f"r={r}, m={m}, L={L}: gap={gap} < lb={lb}"
+                    checked_pairs += 1
+    print(f"      OK (exact constants r=2..10, 80-digit witnesses, and {checked_pairs} full-window r=2,3,4 brute-force gaps)")
 
 
 def check_pillar3_parseval4() -> None:
@@ -190,7 +210,7 @@ def check_pillar4_asymmetric() -> None:
     )
     assert phi41 == Fraction(81, 128)
 
-    # (3, 2): 2^25 / 3^12 at (2/3, 2/3, 2/3; 1, 1)
+    # (3, 2): exact global maximum 2^25 / 3^12 at (2/3, 2/3, 2/3; 1, 1)
     u = [Fraction(2, 3)] * 3
     v1, v2 = Fraction(1), Fraction(1)
     S = sum(u)
@@ -199,8 +219,26 @@ def check_pillar4_asymmetric() -> None:
     for ui in u:
         phi32 *= 4 * ui * (S - ui) * abs((S - 2 * ui) ** 2 - d**2)
     assert phi32 == Fraction(2**25, 3**12)
-    assert phi32 < 1024
-    print(f"      OK: Phi_21=2, Phi_31=1024/729, Phi_41=81/128, Phi_32=2^25/3^12 ({float(phi32):.6f}) < 1024")
+    # Grid check over Sigma_{3,2} confirming sharp maximum 2^25 / 3^12
+    phi32_max = float(phi32)
+    for si in range(1, 41):
+        Sf = 2.0 * si / 40.0
+        dmax = min(Sf, 2.0 - Sf)
+        for di in range(0, 11):
+            df = dmax * di / 10.0
+            pref = 2.0 * Sf * (Sf * Sf - df * df)
+            for i in range(0, 16):
+                u1f = min(1.0, Sf) * i / 15.0
+                for j in range(i, 16):
+                    u2f = min(1.0, Sf) * j / 15.0
+                    u3f = Sf - u1f - u2f
+                    if -1e-12 <= u3f <= 1.0 + 1e-12:
+                        u3f = max(0.0, min(1.0, u3f))
+                        val = pref
+                        for uf in (u1f, u2f, u3f):
+                            val *= 4.0 * uf * (Sf - uf) * abs((Sf - 2.0 * uf) ** 2 - df * df)
+                        assert val <= phi32_max + 1e-9
+    print(f"      OK: exact sharp maxima Phi_21=2, Phi_31=1024/729, Phi_41=81/128, Phi_32=2^25/3^12 ({phi32_max:.6f})")
 
 
 def check_pillar5_extremal_collapses() -> None:

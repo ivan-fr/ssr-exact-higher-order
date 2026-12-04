@@ -1,18 +1,21 @@
 import Mathlib.Tactic
 
 /-!
-# Exact Divisibility & Minimal Gaps for Integer PTE Pairs (`k = 2, 3, 4`)
+# Divisibility and Minimal Gaps for Integer PTE Pairs (`k = 2, 3, 4`)
 
-This module proves the exact integer divisibility and minimal elementary-symmetric-polynomial gaps
-for Prouhet–Tarry–Escott (PTE) pairs of sizes `k = 2, 3, 4`:
+This module formalizes the exact integer divisibility laws and minimal elementary-symmetric-polynomial
+gaps for Prouhet–Tarry–Escott (PTE) pairs of sizes `k = 2, 3, 4`:
 
 1. **`pte2_e2_diff_ge_one`**: For `u, v ∈ ℤ²` with `p₁(u) = p₁(v)` and `e₂(u) ≠ e₂(v)`,
    `1 ≤ |e₂(v) - e₂(u)|` and `2 ≤ |p₂(v) - p₂(u)|`.
 2. **`pte3_e3_diff_ge_four`**: For `u, v ∈ ℤ³` with `p₁, p₂` equal and `e₃(u) ≠ e₃(v)`,
-   `4 ≤ |e₃(v) - e₃(u)|` and `12 ≤ |p₃(v) - p₃(u)|`.
+   `4 ≤ |e₃(v) - e₃(u)|` and `12 ≤ |p₃(v) - p₃(u)|` (Tarry–Escott constant `C₃ = 4`;
+   Kleiman 1975, Rees–Smyth 1990).
 3. **`pte4_p3_diff_dvd_six`**: For `u, v ∈ ℤ⁴` with `p₁(u) = p₁(v)`, `6 ∣ (p₃(v) - p₃(u))`.
-4. **`pte4_e4_diff_dvd_36`** (**NEW**): For **ALL** `u, v ∈ ℤ⁴` with `p₁, p₂, p₃` equal,
-   `36 ∣ (e₄(v) - e₄(u))` — proved via pure mod-8 and mod-3 Pigeonhole arithmetic!
+4. **`pte4_e4_diff_dvd_36`**: For all `u, v ∈ ℤ⁴` with `p₁, p₂, p₃` equal,
+   `36 ∣ (e₄(v) - e₄(u))` (Tarry–Escott constant `C₄ = 36`, proved in general by
+   Rees–Smyth 1990; see also Coppersmith–Mossinghoff–Scheinerman–VanderKam 2023),
+   formalized here via elementary mod-8 and mod-3 congruence arguments.
    Consequently, whenever `e₄(u) ≠ e₄(v)`:
      `36 ≤ |e₄(v) - e₄(u)|` and `144 ≤ |p₄(v) - p₄(u)|`,
    attained sharply by `{0, 3, 4, 7}` vs `{1, 1, 6, 6}` (span `L = 7`).

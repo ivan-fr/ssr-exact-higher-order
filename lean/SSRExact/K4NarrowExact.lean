@@ -2,26 +2,25 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import SSRExact.RthRootsExact
 
 /-!
-# Exact Sharp `k = 4` Narrow-Window Theorem (`C₄ = 45/8` — `72×` Sharper than `v3`)
+# Full Uniform `k = 4` Narrow-Window Theorem for Square Roots (`C₄ = 45/8`)
 
-This module proves the **exact two-sided asymptotic constant `C₄ = 45/8 = 5.625`** for 4-term
-sums of square roots in narrow integer windows `[m, m + L]` up to the full quartic scale `L ≤ m^(1/4)`:
+This module proves the exact two-sided asymptotic constant `C₄ = 45/8 = 5.625` for 4-term
+sums of square roots in narrow integer windows `[m, m + L]` up to the quartic scale `L ≤ m^(1/4)`:
 
-1. **`k4_pte_exact_45_8`**: For ALL `m ≥ 1`, ALL `L ≥ 1` (**zero restriction on `L`!**), and ANY
-   non-identical integer PTE-4 pair in `[m, m + L]`:
+1. **`k4_pte_exact_45_8`**: For all `m ≥ 1`, `L ≥ 1`, and any non-identical integer PTE-4 pair
+   in `[m, m + L]`:
      `(45 / 8) · (m + L)^(-7/2) ≤ |∑_{i=1}^4 √a_i - ∑_{j=1}^4 √b_j|`.
-2. **`k4_sqrt_upper_sharp_45_8`**: Sharp matching witness `{m, m+3, m+4, m+7}` vs
-   `{m+1, m+1, m+6, m+6}` (`L = 7`, ALL `m ≥ 1`):
+2. **`k4_sqrt_upper_sharp_45_8`**: Matching witness `{m, m+3, m+4, m+7}` vs
+   `{m+1, m+1, m+6, m+6}` (`L = 7`, all `m ≥ 1`):
      `(45 / 8) · (m + 7)^(-7/2) ≤ Δ ≤ (45 / 8) · m^(-7/2)`.
-3. **`k4_narrow_window_exact_45_8`**: Full uniform theorem covering ALL non-equal 4-tuples
-   (both non-PTE cases `p₁ ≠`, `p₂ ≠`, `p₃ ≠` via `6 ∣ Δp₃` and elementary alternating square-root
-   Taylor bounds, and the PTE-4 case via `36 ∣ Δe₄` and pure Rolle 4-concavity) for ALL `m ≥ 26`
-   and `1 ≤ L` with `L^4 ≤ m` (and hence as a 1-line corollary `k4_narrow_window_L7_exact_45_8`
-   for ALL `m ≥ 1` and ALL `L ≥ 7` with `L^4 ≤ m`!).
+3. **`k4_narrow_window_exact_45_8`**: Complete uniform theorem covering all non-equal 4-tuples
+   (both the three non-PTE regimes `p₁ ≠`, `p₂ ≠`, `p₃ ≠` via `6 ∣ Δp₃` and elementary alternating
+   Taylor bounds, and the PTE-4 regime via `36 ∣ Δe₄` and Rolle 4-concavity) for all `m ≥ 26`
+   and `1 ≤ L` with `L^4 ≤ m` (and corollary `k4_narrow_window_L7_exact_45_8` for all `m ≥ 1`,
+   `7 ≤ L`, `L^4 ≤ m`).
 
-Compared to the previous `k = 4` bound `5 / 64 · (m + L)^(-7/2)` in `ssr-k3-lower-bounds-v3`,
-this improves the constant by an exact factor of **`(45/8) / (5/64) = 72×`** and achieves the
-**provably sharp** leading asymptotic constant `C₄ = 45/8`.
+Relative to the earlier `k = 4` bound `5 / 64 · (m + L)^(-7/2)` in `ssr-k3-lower-bounds-v3`,
+this improves the constant by a factor of `72×` to the sharp asymptotic constant `C₄ = 45/8`.
 -/
 
 namespace SSRExact

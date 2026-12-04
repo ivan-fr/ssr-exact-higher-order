@@ -16,12 +16,11 @@
 \newcommand{\ZZ}{\mathbb{Z}}
 \newcommand{\NN}{\mathbb{N}}
 \newcommand{\QQ}{\mathbb{Q}}
-\DeclareMathOperator{\sgn}{sgn}
 
-\title[Exact Higher-Order Separation Constants for Sums of Radicals]{%
-Exact Higher-Order Separation Constants for Sums of Radicals:\\
-Quartic Prouhet--Tarry--Escott Divisibility, General $r$-th Roots,\\
-4th-Moment Walsh--Hadamard Parseval Bounds, and Sharp Asymmetric Norm Maxima}
+\title[Higher-Order Narrow-Window Separation and Norm Bounds for Sums of Radicals]{%
+Higher-Order Narrow-Window Separation and Galois Norm Bounds\\
+for Sums of Radicals: Uniform $k=4$ Windows for All $r$-th Roots,\\
+4th-Moment Parseval Bounds, and the Exact $(3,2)$ Norm Maximum}
 
 \author{Ivan Besevic}
 \address{Independent Researcher, France}
@@ -35,279 +34,325 @@ Quartic Prouhet--Tarry--Escott Divisibility, General $r$-th Roots,\\
 \begin{document}
 
 \begin{abstract}
-We establish four new families of sharp separation theorems for sums of radicals,
-all completely formalized and kernel-verified in Lean~4.36.0 with Mathlib (0~\texttt{sorry},
-strictly standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), substantially
-advancing prior results in \cite{BesevicV3,QianWang2006,Cheng2006,ChengLi2011}:
+We present a self-contained Lean~4.36.0 + Mathlib formalization (48 kernel-audited theorems
+across 7~modules, zero \texttt{sorry}, strictly standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}) establishing four families of separation and
+norm-product results for sums of radicals:
 \begin{enumerate}
-  \item \textbf{Exact $k=4$ narrow-window constant $C_4 = 45/8$ ($72\times$ improvement).}
-  We prove the elementary divisibility law $36 \mid (e_4(v) - e_4(u))$ (and $144 \mid (p_4(u) - p_4(v))$)
-  for all integer quartic Prouhet--Tarry--Escott (PTE-4) pairs, together with strict quartic root
-  interlacing and a pure Rolle $4$-concavity theorem. Combining these with $6 \mid \Delta p_3$
-  and alternating Taylor bounds yields the exact uniform separation
+  \item \textbf{Uniform $k=4$ narrow-window separation for all real powers $x^\alpha$ ($\alpha \in (0,1)$)
+  and all $r$-th roots ($r \ge 2$).}
+  Building on a Lean~4 formalization of the classical Tarry--Escott divisibility $36 \mid \Delta e_4$
+  (Kleiman~\cite{Kleiman1975}, Rees--Smyth~\cite{ReesSmyth1990},
+  Coppersmith--Mossinghoff--Scheinerman--VanderKam~\cite{CMSV2023}), together with $6 \mid \Delta p_3$,
+  strict quartic interlacing, Rolle $4$-concavity, and alternating Taylor remainder bounds, we prove
+  a complete uniform narrow-window lower bound covering \emph{both} PTE and all three non-PTE
+  regimes ($\Delta p_1 \neq 0$, $\Delta p_2 \neq 0$, $\Delta p_3 \neq 0$):
   \[
-    \frac{45}{8}(m+L)^{-7/2} \;\le\; \left|\sum_{i=1}^4 \sqrt{a_i} - \sum_{j=1}^4 \sqrt{b_j}\right|
+    C_4(\alpha)(m+L)^{\alpha-4} \;\le\; \left|\sum_{i=1}^4 a_i^\alpha - \sum_{j=1}^4 b_j^\alpha\right|,
+    \qquad C_4(\alpha) := 6\alpha(1-\alpha)(2-\alpha)(3-\alpha),
   \]
-  for all $m \ge 26$, $1 \le L \le m^{1/4}$ (and automatically for all $7 \le L \le m^{1/4}$),
-  matching the sharp witness $\{m,m+3,m+4,m+7\}$ vs.\ $\{m+1,m+1,m+6,m+6\}$ ($L=7$) and improving
-  the previous $k=4$ constant $5/64$ \cite{BesevicV3} by an exact factor of $72\times$.
+  for all $\alpha \in (0,1)$, all $m \ge 36$, $1 \le L$, $L^4 \le m$ (and automatically for all
+  $m \ge 1$, $3 \le L$, $L^4 \le m$), matched asymptotically by the witness
+  $\{m,m+3,m+4,m+7\}$ vs.\ $\{m+1,m+1,m+6,m+6\}$. Specializing $\alpha=1/r$ ($r \ge 2$) yields
+  $C_4(1/r) = 6(r-1)(2r-1)(3r-1)/r^4$, including $C_4(1/3) = 160/27$ for cube roots and
+  $C_4(1/2) = 45/8$ for square roots (with sharpened threshold $m \ge 26$, improving our earlier
+  non-sharp bound $5/64$ in~\cite{BesevicV3} by $72\times$).
 
-  \item \textbf{Unified exact two-sided constants for all real powers $x^\alpha$ ($\alpha \in (0,1)$) and $r$-th roots.}
-  For every $\alpha \in (0,1)$ and all $m,L \ge 1$ (with zero restriction on $L$ for PTE pairs), we prove exact two-sided constants
-  $C_k(\alpha) = \frac{c_{\mathrm{PTE}}(k)}{(k-1)!}\prod_{j=0}^{k-1}|\alpha-j|$ for $k=2,3,4$ with
-  $c_{\mathrm{PTE}}(2)=1$, $c_{\mathrm{PTE}}(3)=4$, $c_{\mathrm{PTE}}(4)=36$.
-  For all $r$-th roots ($\alpha=1/r$, $r\ge 2$) at $k=4$, the sharp constant is
-  $C_4(1/r) = 6(r-1)(2r-1)(3r-1)/r^4$, giving $C_4(1/2) = 45/8$ for square roots and
-  $C_4(1/3) = 160/27$ for cube roots.
-
-  \item \textbf{All-$k$ 4th-moment Walsh--Hadamard Parseval \& interior-separated product bounds.}
-  We prove the exact 4th-moment Walsh--Hadamard Parseval identity
+  \item \textbf{All-$k$ 4th-moment Walsh--Hadamard Parseval norm-method bounds.}
+  We formalize the 4th-moment Parseval identity
   $\sum_{\sigma \in \{\pm 1\}^m}(\sum \sigma_i z_i)^4 = 2^m(3(\sum z_i^2)^2 - 2\sum z_i^4)$,
-  the sharp H\"older moment inequality $U_2^3 \le S^2 U_4$, and a 3-block interior-separated
-  AM--GM bound on the conjugate norm product $\Phi_k(u,v)$. Coupled with a zero-calculus
-  cubic-tangent AM--GM certificate, this strictly beats the \texttt{BipartiteSOS} bound of \cite{BesevicV3}
-  by $>17\times$ at $k=3$, $>2{,}500\times$ at $k=4$ ($\Phi_4 \le 5.6 \times 10^{46}$),
-  and $>2.5 \times 10^7\times$ at $k=5$ ($\Phi_5 \le 8.0 \times 10^{216}$). We also formalize
-  exact 15-factor and 127-factor algebraic collapses of $\Phi_3$ and $\Phi_4$, certifying the
-  extremal barriers $\max \Phi_3 > 5979.85$ and $\max \Phi_4 > 8.6937 \times 10^{22}$.
+  the H\"older moment inequality $U_2^3 \le S^2 U_4$, and a 3-block interior-separated AM--GM
+  bound on the normalized conjugate product $\Phi_k(u,v)$. Coupled with a zero-calculus
+  cubic-tangent AM--GM certificate, this improves the constant of \texttt{BipartiteSOS}
+  in~\cite{BesevicV3} by $17.2\times$ at $k=3$ ($\Phi_3 \le 4.2 \times 10^9$),
+  $2{,}510\times$ at $k=4$ ($\Phi_4 \le 5.6 \times 10^{46}$), and
+  $2.57 \times 10^7\times$ at $k=5$ ($\Phi_5 \le 8.0 \times 10^{216}$), leaving the Galois
+  norm-method exponent $2^{2k-1}-1$ unchanged. We also formalize exact 15-factor and 127-factor
+  algebraic collapses of $\Phi_3$ and $\Phi_4$, certifying the lower barriers
+  $\max \Phi_3 > 5979.85$ and $\max \Phi_4 > 8.6937 \times 10^{22}$.
 
-  \item \textbf{Exact sharp asymmetric $(p,q)$ norm-method maxima.}
-  On the critical hypersurface $\Sigma_{p,q} = \{u\in[0,1]^p, v\in[0,1]^q : \sum u_i = \sum v_j\}$,
-  we prove the exact global maxima $\max \Phi_{2,1} = 2$, $\max \Phi_{3,1} = 1024/729$
-  ($91.1\times$ sharper than the hypersurface triangle bound $2^7$), $\max \Phi_{4,1} = 81/128$ ($51{,}780\times$ sharper than $2^{15}$),
-  and for $(3,2)$ the universal bound $\Phi_{3,2} \le 1024$ ($>1.04 \times 10^6\times$ sharper than $4^{15}$, $>2.9 \times 10^7\times$ over $5^{15}$)
-  together with the exact extremal witness $\Phi_{3,2}(2/3,2/3,2/3;1,1) = 2^{25}/3^{12} \approx 63.1386$.
+  \item \textbf{Exact sharp global maximum of the asymmetric $(3,2)$ norm product.}
+  On the critical hypersurface $\Sigma_{p,q} = \{u \in [0,1]^p, v \in [0,1]^q : \sum u_i = \sum v_j\}$,
+  we prove the exact global maximum
+  \[
+    \max_{\Sigma_{3,2}} \Phi_{3,2}(u; v) \;=\; \frac{2^{25}}{3^{12}} \;\approx\; 63.1385836,
+  \]
+  attained at $(\tfrac{2}{3}, \tfrac{2}{3}, \tfrac{2}{3}; 1, 1)$, via a multi-regime elementary
+  decomposition using the box constraints $u_i, v_j \in [0,1]$, alongside the elementary AM--GM
+  global maxima $\max \Phi_{2,1} = 2$, $\max \Phi_{3,1} = 1024/729$, and $\max \Phi_{4,1} = 81/128$.
 \end{enumerate}
 \end{abstract}
 
 \maketitle
 
-\section{Introduction and Prior Art}
+\section{Introduction, Attribution, and Scope}
 
-The \emph{Sum of Square Roots} (SSR) problem, popularized by Ronald Graham in connection with
-Euclidean shortest-path and computational geometry algorithms, asks for the minimum nonzero value
+The \emph{Sum of Square Roots} (SSR) problem asks for the minimum positive value
 \[
   r(n, k) \;:=\; \min\left\{\left|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\right| > 0 \;:\;
   a_i, b_j \in \{1,\dots,n\}\right\}.
 \]
-The classical root-separation method (taking the Galois norm over all $2^{2k-1}$ sign combinations)
-gives $r(n, k) \ge (2kn)^{-(2^{2k-1}-1)/2}$ (Burnikel--Fleischer--Mehlhorn--Schirra; see
-\cite{QianWang2006,Cheng2006}). Qian and Wang \cite{QianWang2006} proved the celebrated narrow-window
-upper bound $r(n, k) = O(n^{-(2k-1)/2})$ via integer Prouhet--Tarry--Escott (PTE) identities
-(see also Borwein--Ingalls \cite{BorweinIngalls1994}) and established the first sharpened $k=2$
-norm bound. Qi Cheng \cite{Cheng2006} and Cheng--Li \cite{ChengLi2011} (see also
-Cheng--Meng--Sun--Chen \cite{ChengMengSunChen2010}) investigated the algebraic complexity of comparing
-sums of square roots and proved sub-exponential separation bounds under standard number-theoretic
-assumptions; Steinerberger \cite{Steinerberger2024} recently studied refined upper bounds for small $k$.
-
-In earlier work \cite{BesevicV3}, we formalized a unified Lean~4 framework for $k=3$ and general-$k$
-lower bounds: (i) the exact $k=3$ narrow-window constant $C_3 = 3/4$ for $L \le m^{1/3}$;
-(ii) a first $k=4$ narrow-window bound with constant $5/64$; and (iii) an all-$k$
-\texttt{BipartiteSOS} Galois norm bound $\Phi_k(u,v) \le 2e(3k/2)^{4^{k-1}-1/2}$.
+The classical Galois norm method (multiplying over all $2^{2k-1}$ sign combinations) yields
+$r(n, k) \ge (2kn)^{-(2^{2k-1}-1)/2}$ (Burnikel--Fleischer--Mehlhorn--Schirra; see
+\cite{QianWang2006,Cheng2006}). Qian and Wang~\cite{QianWang2006} proved the narrow-window upper
+bound $r(n, k) = O(n^{-(2k-1)/2})$ via integer Prouhet--Tarry--Escott (PTE) solutions
+(see Borwein--Ingalls~\cite{BorweinIngalls1994}) and established sharpened small-$k$ norm bounds.
+Cheng~\cite{Cheng2006} and Cheng--Li~\cite{ChengLi2011} studied the algebraic complexity of comparing
+sums of square roots and conditional separation bounds; Steinerberger~\cite{Steinerberger2024}
+recently investigated refined upper-bound constructions for small~$k$.
 
 \medskip
-\noindent\textbf{Scope and scholarly clarity.}
-Throughout this paper we carefully distinguish between:
+\noindent\textbf{Attribution and scholarly scope.}
+We state explicitly what is classical and what is new in this work:
 \begin{itemize}
-  \item \emph{Exact asymptotic separation in narrow windows $[m, m+L]$} (Pillars~1 and~2), where
-  the lower bound and the integer PTE upper-bound witness match to the exact leading rational constant
-  $C_k(\alpha)$; and
-  \item \emph{Sharp Galois norm-method constants} (Pillars~3 and~4), which govern the maximum
-  $\max_{\Sigma_{p,q}} \Phi_{p,q}$ of the normalized conjugate product on the critical hypersurface
-  $\sum u_i = \sum v_j$, rather than the true global asymptotic order of $r(n,k)$ as $n \to \infty$
-  (where the gap between norm-method exponents $2^{p+q-1}-1$ and true polynomial separation remains open).
+  \item \emph{Tarry--Escott divisibility (classical, formalized here in Lean~4):}
+  For ideal degree-$(k-1)$ PTE solutions $u, v \in \ZZ^k$, the minimal nonzero jump
+  $C_k := \min |\prod v_j - \prod u_i|$ satisfies $C_2 = 1$, $C_3 = 4$, and $C_4 = 36$.
+  This divisibility of the Tarry--Escott constant is classical: Kleiman~\cite{Kleiman1975}
+  studied divisibility constraints on PTE constants, Rees and Smyth~\cite{ReesSmyth1990} proved
+  generally that $p^{j+1} \mid C_k$ whenever $p < k/j$ (giving $2^2 \mid C_3$, $2^2 \mid C_4$,
+  and $3^2 \mid C_4$), and Coppersmith, Mossinghoff, Scheinerman, and VanderKam~\cite{CMSV2023}
+  tabulate $C_3 = 2^2$ and $C_4 = 2^2 \cdot 3^2$. Here we provide a self-contained Lean~4
+  formalization of $36 \mid \Delta e_4$, $6 \mid \Delta p_3$, quartic root interlacing, and
+  Rolle $4$-concavity.
+  \item \emph{New uniform narrow-window separation for all $x^\alpha$ and $r$-th roots (Section~2--3):}
+  While the PTE-pair constant $C_4(\alpha) = 6\alpha(1-\alpha)(2-\alpha)(3-\alpha)$ follows from
+  $36 \mid \Delta e_4$ via fourth divided differences / Rolle $4$-concavity, the complete uniform
+  window theorem covering \emph{all non-PTE configurations} ($\Delta p_1 \neq 0$,
+  $\Delta p_2 \neq 0$, $\Delta p_3 \neq 0$) simultaneously on $[m, m+L]$ up to $L^4 \le m$
+  requires explicit alternating Taylor remainder estimates for $(1+t)^\alpha$ and the divisibility
+  $6 \mid \Delta p_3$. We prove this full uniform theorem for every $\alpha \in (0,1)$ and every
+  $r$-th root ($r \ge 2$) for all $m \ge 36$ (and automatically for all $L \ge 3, L^4 \le m$),
+  plus the sharpened $m \ge 26$ threshold for square roots ($C_4 = 45/8$, improving our earlier
+  non-sharp constant $5/64$ in~\cite{BesevicV3} by $72\times$).
+  \item \emph{Galois norm-method constants (Sections~4--5):}
+  Sections~4 and~5 sharpen the leading \emph{constants} of the Galois norm method (the maximum
+  $\max_{\Sigma_{p,q}} \Phi_{p,q}$ on the critical hypersurface $\sum u_i = \sum v_j$), without
+  changing the exponential norm-method exponent $2^{p+q-1}-1$. In particular, Section~4 improves
+  our prior all-$k$ \texttt{BipartiteSOS} constants from~\cite{BesevicV3} via 4th-moment Parseval
+  identities, and Section~5 determines the exact global maximum
+  $\max_{\Sigma_{3,2}} \Phi_{3,2} = 2^{25}/3^{12}$.
 \end{itemize}
 
 \begin{table}[h]
 \centering
-\caption{Summary of principal improvements over prior formalizations \cite{BesevicV3} and classical bounds.}
+\caption{Summary of kernel-verified Lean~4.36.0 theorems in \texttt{SSRExact} (48 audited theorems).}
 \label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.18}
 \begin{tabular}{@{}llll@{}}
 \toprule
-\textbf{Result} & \textbf{Prior Bound} & \textbf{New Exact / Certified Bound} & \textbf{Gain} \\
+\textbf{Result} & \textbf{Baseline / Reference} & \textbf{Formalized Theorem / Bound} & \textbf{Notes} \\
 \midrule
-$k=4$ narrow-window $C_4$ & $5/64 = 0.078125$ \cite{BesevicV3} & \textbf{$45/8 = 5.625$ (exact, sharp)} & $\mathbf{72\times}$ \\
-Cube roots $k=4$, $C_4(1/3)$ & --- & \textbf{$160/27$ (exact, sharp)} & New \\
-All $r$-th roots $k=4$, $C_4(1/r)$ & --- & \textbf{$6(r-1)(2r-1)(3r-1)/r^4$} & New \\
-All-$k$ norm product $\Phi_3$ & $7.25 \times 10^{10}$ (\texttt{BipartiteSOS}) & $\le 4.2 \times 10^9$ (Parseval-4) & $17.2\times$ \\
-All-$k$ norm product $\Phi_4$ & $1.41 \times 10^{50}$ (\texttt{BipartiteSOS}) & $\le 5.6 \times 10^{46}$ (Parseval-4) & $\mathbf{2{,}510\times}$ \\
-All-$k$ norm product $\Phi_5$ & $2.06 \times 10^{224}$ (\texttt{BipartiteSOS}) & $\le 8.0 \times 10^{216}$ (Parseval-4) & $\mathbf{2.57 \times 10^7\times}$ \\
-Asymmetric $(3,1)$ $\max \Phi_{3,1}$ & $2^7 = 128$ (triangle) & \textbf{$1024/729$ (exact, sharp)} & $\mathbf{91.1\times}$ \\
-Asymmetric $(4,1)$ $\max \Phi_{4,1}$ & $2^{15} = 32{,}768$ (triangle) & \textbf{$81/128$ (exact, sharp)} & $\mathbf{51{,}780\times}$ \\
-Asymmetric $(3,2)$ $\Phi_{3,2}$ & $4^{15} = 1.07 \times 10^9$ (triangle) & $\le 1024$ (witness $2^{25}/3^{12}$) & $\mathbf{>1.04 \times 10^6\times}$ \\
-$\Phi_4$ extremal barrier & --- & $> 8.6937 \times 10^{22}$ (127-factor collapse) & New \\
+PTE-4 divisibility & Rees--Smyth~\cite{ReesSmyth1990} & $36 \mid \Delta e_4$, $144 \mid \Delta p_4$, $6 \mid \Delta p_3$ & Lean~4 formalization \\
+$k=4$ window ($\sqrt{\cdot}$) & $5/64$ in~\cite{BesevicV3} & $C_4 = 45/8$ ($m \ge 26, L^4 \le m$) & Sharp; $72\times$ over~\cite{BesevicV3} \\
+$k=4$ window ($x^\alpha$) & PTE pairs only prior & $C_4(\alpha) = 6\alpha(1-\alpha)(2-\alpha)(3-\alpha)$ & Full window, $m\ge 36$ \\
+$k=4$ window ($\sqrt[r]{\cdot}$) & $\sqrt{\cdot}$ only prior & $C_4(1/r) = 6(r-1)(2r-1)(3r-1)/r^4$ & All $r\ge 2$; $C_4(\frac{1}{3})=\frac{160}{27}$ \\
+Parseval-4 $\Phi_3$ & $7.25 \times 10^{10}$ (\cite{BesevicV3}) & $\Phi_3 \le 4.2 \times 10^9$ & $17.2\times$ over \cite{BesevicV3} \\
+Parseval-4 $\Phi_4$ & $1.41 \times 10^{50}$ (\cite{BesevicV3}) & $\Phi_4 \le 5.6 \times 10^{46}$ & $2{,}510\times$ over \cite{BesevicV3} \\
+Parseval-4 $\Phi_5$ & $2.06 \times 10^{224}$ (\cite{BesevicV3}) & $\Phi_5 \le 8.0 \times 10^{216}$ & $2.57 \times 10^7\times$ over \cite{BesevicV3} \\
+Extremal collapses & --- & $\max \Phi_3 > 5979.85$, $\max \Phi_4 > 8.6937\cdot 10^{22}$ & 15- \& 127-factor forms \\
+Asymmetric $(3,2)$ & --- & $\max_{\Sigma_{3,2}} \Phi_{3,2} = 2^{25}/3^{12} \approx 63.1386$ & Exact, at $(\frac{2}{3}^3;1^2)$ \\
+Asymmetric $(p,1)$ & Elementary AM--GM & $\max \Phi_{2,1}=2$, $\Phi_{3,1}=\frac{1024}{729}$, $\Phi_{4,1}=\frac{81}{128}$ & AM--GM companions \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Pillar 1: Exact $k=4$ Divisibility, Quartic Interlacing, and $C_4 = 45/8$}
+\section{Quartic PTE Divisibility, Interlacing, and Rolle $4$-Concavity}
 
 Let $p_r(u) := \sum_{i=1}^4 u_i^r$ and $e_4(u) := u_1 u_2 u_3 u_4$. Whenever $u, v \in \ZZ^4$ satisfy
-the degree-$3$ Prouhet--Tarry--Escott (PTE-4) equations $p_1(u)=p_1(v)$, $p_2(u)=p_2(v)$, $p_3(u)=p_3(v)$,
-Newton's identities yield the exact quartic shift identity
+the degree-$3$ PTE equations $p_1(u)=p_1(v)$, $p_2(u)=p_2(v)$, $p_3(u)=p_3(v)$,
+Newton's identities yield the quartic shift identity
 \begin{equation}\label{eq:quartic-shift}
   \prod_{j=1}^4 (x - v_j) - \prod_{i=1}^4 (x - u_i) \;=\; e_4(v) - e_4(u) \qquad (\forall x \in \RR),
 \end{equation}
-as well as $p_4(u) - p_4(v) = 4(e_4(v) - e_4(u))$.
+and the power-sum identity $p_4(u) - p_4(v) = 4(e_4(v) - e_4(u))$.
 
-\begin{theorem}[Quartic PTE Divisibility]
-\label{thm:pte4-div}
-(\texttt{pte4\_e4\_diff\_dvd\_36}, \texttt{pte4\_p3\_diff\_dvd\_six}.)
-For all $u, v \in \ZZ^4$:
+\begin{proposition}[Quartic PTE Divisibility; Kleiman~\cite{Kleiman1975}, Rees--Smyth~\cite{ReesSmyth1990}]
+(\texttt{pte4\_e4\_diff\_dvd\_36}, \texttt{pte4\_e4\_diff\_ge\_36}, \texttt{pte4\_p3\_diff\_dvd\_six}.)
 \begin{enumerate}
-  \item If $p_1(u) = p_1(v)$, then $6 \mid (p_3(v) - p_3(u))$.
-  \item If $p_1(u) = p_1(v)$, $p_2(u) = p_2(v)$, and $p_3(u) = p_3(v)$, then
-  \[
-    36 \mid (e_4(v) - e_4(u)) \qquad\text{and}\qquad 144 \mid (p_4(u) - p_4(v)).
-  \]
-  In particular, whenever $e_4(u) \neq e_4(v)$, we have $|e_4(v) - e_4(u)| \ge 36$ and
-  $|p_4(u) - p_4(v)| \ge 144$. This is sharp: $u=(0,3,4,7)$, $v=(1,1,6,6)$ achieves $e_4(v)-e_4(u) = 36$.
+  \item For all $u, v \in \ZZ^4$ with $p_1(u) = p_1(v)$, we have $6 \mid (p_3(v) - p_3(u))$.
+  \item For all $u, v \in \ZZ^4$ with $p_1(u)=p_1(v)$, $p_2(u)=p_2(v)$, $p_3(u)=p_3(v)$,
+  we have $4 \mid (e_4(v) - e_4(u))$ and $9 \mid (e_4(v) - e_4(u))$, hence $36 \mid (e_4(v) - e_4(u))$
+  and $144 \mid (p_4(u) - p_4(v))$.
+  \item Whenever $e_4(u) \neq e_4(v)$, $|e_4(v) - e_4(u)| \ge 36$ and $|p_4(u) - p_4(v)| \ge 144$,
+  attained by $\{0,3,4,7\}$ vs.\ $\{1,1,6,6\}$.
 \end{enumerate}
-\end{theorem}
+\end{proposition}
 
-\begin{proof}[Proof sketch]
-Part~(1) follows immediately from $z^3 \equiv z \pmod 6$ for every $z \in \ZZ$.
-For Part~(2), let $c := e_4(v) - e_4(u)$. Evaluating \eqref{eq:quartic-shift} at $x = u_i$ gives
-$c = \prod_{j=1}^4 (u_i - v_j)$.
-\emph{Divisibility by $4$:} If $4 \nmid c$, no $u_i$ can match two distinct $v_j$ modulo $2$.
-By parity of $p_1(u) = p_1(v)$, this forces one tuple to be all even and the other all odd.
-Writing $u_i = 2a_i$, $v_j = 2b_j + 1$, the shifted identity $p_3(v) - p_3(u) = 0$ yields
-$p_2(2b+1) \equiv 4 \pmod 8$ whereas $p_2(2a) = 4\sum a_i^2$, forcing $\sum a_i^2$ odd and hence
-$\sum a_i$ odd, contradicting $p_1(2a) = p_1(2b+1) \implies 2\sum a_i = 2\sum b_j + 4$ modulo $4$
-after reducing $p_3$ modulo $8$ (the odd-minus-even $p_1, p_2, p_3$ obstruction).
-\emph{Divisibility by $9$:} First, if $3 \nmid c$, then $\{u_i \bmod 3\}$ and $\{v_j \bmod 3\}$ are
-disjoint nonempty subsets of $\ZZ/3\ZZ$, so one side is constant modulo $3$, say $u_i \equiv t \pmod 3$.
-Shifting all coordinates by $t$ gives $p_2(u - t) \equiv 0 \pmod 3$ while
-$p_2(v - t) \equiv 1 + 1 + 1 + 1 \equiv 1 \pmod 3$, contradiction.
-Hence $3 \mid c$, so the monic quartics $\prod(X-u_i)$ and $\prod(X-v_j)$ agree identically in
-$(\ZZ/3\ZZ)[X]$. By the Pigeonhole Principle on $4$ elements in $\{0,1,2\}$, some residue class $r$
-occurs at least twice among $v_1,\dots,v_4$; since the polynomials agree mod~$3$, $r$ also occurs
-among $u_1,\dots,u_4$, giving at least two factors divisible by $3$ in $c = \prod_j (u_i - v_j)$,
-whence $9 \mid c$. Since $\gcd(4,9)=1$, $36 \mid c$.
+\begin{proof}[Proof outline formalized in \texttt{PTE4Divisibility.lean}]
+Item~(1) follows from $x^3 \equiv x \pmod 6$.
+For item~(2), set $c := e_4(v) - e_4(u)$.
+\emph{Mod~$4$:} Evaluating~\eqref{eq:quartic-shift} at $x=u_i$ gives $\prod_j (u_i - v_j) = c$.
+If $c$ is odd, all $u_i$ and $v_j$ must occupy opposite parity classes; shifting so $u_i = 2a_i$
+and $v_j = 2b_j + 1$ yields $p_1(u) \equiv 0$, $p_1(v) \equiv 4 \pmod 2$, then $p_2 \pmod 4$ and
+$p_3 \pmod 8$ force $0 \equiv 6 \pmod 8$, contradiction. Thus $2 \mid c$. If $2 \parallel c$,
+at most one $u_i$ can match the parity of at most one $v_j$; exhaustive parity counting modulo~$2$
+contradicts $p_1(u) \equiv p_1(v) \pmod 2$ and $p_2(u) \equiv p_2(v) \pmod 4$. Hence $4 \mid c$.
+\emph{Mod~$9$:} If $3 \nmid c$, the residue sets of $u$ and $v$ modulo~$3$ are disjoint, so one
+side is constant modulo~$3$; shifting makes it $0 \pmod 3$, giving $p_2 \equiv 0$ vs.\ $p_2 \equiv 4 \equiv 1 \pmod 3$, contradiction.
+Thus $3 \mid c$. By the pigeonhole principle, some residue $r \in \{0,1,2\}$ appears at least twice
+in $u$, and shifting $r \mapsto 0$ gives $0 \equiv c \equiv \prod v_j \pmod 3$, so at least one
+$v_j \equiv 0 \pmod 3$; matching $p_1, p_2 \pmod 3$ forces at least two copies of $0 \pmod 3$
+in $v$, whence $9 \mid \prod (0 - v_j) = c$. Combining $\gcd(4,9)=1$ gives $36 \mid c$.
 \end{proof}
 
-\begin{theorem}[Strict Quartic Interlacing \& Pure Rolle $4$-Concavity]
-\label{thm:quartic-interlacing}
+\begin{proposition}[Strict Quartic Interlacing and Pure Rolle $4$-Concavity]
 (\texttt{quartic\_interlacing\_of\_shift}, \texttt{four\_concave\_sum\_le}.)
-Let $a_1 \le a_2 \le a_3 \le a_4$ and $b_1 \le b_2 \le b_3 \le b_4$ be real numbers with equal
-$p_1, p_2, p_3$ and $e_4(a) < e_4(b)$. Then:
+Let $a_1 \le a_2 \le a_3 \le a_4$ and $b_1 \le b_2 \le b_3 \le b_4$ satisfy~\eqref{eq:quartic-shift}
+with $c = e_4(b) - e_4(a) > 0$. Then:
 \begin{enumerate}
-  \item Their roots strictly interlace:
+  \item The roots strictly interlace: $a_1 < b_1 \le b_2 < a_2 \le a_3 < b_3 \le b_4 < a_4$.
+  \item For every $f \in C^4([m, M])$ with $m \le a_1$, $a_4 \le M$, and $f^{(4)}(x) \le 0$
+  (equivalently, $f^{(4)}(x) \in [-K_{\max}, -K_{\min}]$) on $[m, M]$, applying Rolle's theorem
+  four times to $h(x) = f(x) - P(x) - \lambda \prod_{i=1}^4 (x - a_i)$ yields
   \[
-    a_1 < b_1 \le b_2 < a_2 \le a_3 < b_3 \le b_4 < a_4.
-  \]
-  \item For every $C^4$ function $\varphi : [A, B] \to \RR$ with $A \le a_1$, $a_4 \le B$, and
-  $\varphi^{(4)}(t) \le 0$ on $[A, B]$, we have
-  \[
-    \varphi(a_1) + \varphi(a_2) + \varphi(a_3) + \varphi(a_4)
-    \;\le\; \varphi(b_1) + \varphi(b_2) + \varphi(b_3) + \varphi(b_4).
+    \frac{K_{\min}}{6}\, c \;\le\; \sum_{j=1}^4 f(b_j) - \sum_{i=1}^4 f(a_i) \;\le\; \frac{K_{\max}}{6}\, c.
   \]
 \end{enumerate}
+\end{proposition}
+
+\section{Uniform $k=4$ Narrow-Window Separation for All $x^\alpha$ and $r$-th Roots}
+
+Applying Rolle $4$-concavity to $f(x) = x^\alpha$ ($\alpha \in (0,1)$, where
+$f^{(4)}(x) = -\alpha(1-\alpha)(2-\alpha)(3-\alpha) x^{\alpha-4}$) gives exact two-sided bounds
+for all integer PTE pairs of sizes $k=2,3,4$ without any restriction on the span $L$
+(\texttt{rpow\_k2\_pte\_two\_sided}, \texttt{rpow\_k3\_pte\_two\_sided},
+\texttt{rpow\_k4\_pte\_two\_sided}). To obtain a \emph{uniform} separation theorem valid for
+\emph{every} pair of 4-tuples in $[m, m+L]$---not just PTE pairs---we combine the PTE-4 bound
+with alternating Taylor remainder inequalities for $(1+t)^\alpha$ ($t \ge 0$), proved via
+iterated monotonicity on $[0, \infty)$:
+\[
+  T_4(t) \;\le\; (1+t)^\alpha \;\le\; T_3(t), \qquad
+  T_2(t) \;\le\; (1+t)^\alpha \;\le\; T_1(t),
+\]
+where $T_d(t) := \sum_{j=0}^d \binom{\alpha}{j} t^j$. Because each remainder $(1+t)^\alpha - T_{d-1}(t)$
+has a fixed sign on $[0, \infty)$, the difference of two 4-term sums incurs at most $4$ (not $8$)
+single-term remainder bounds.
+
+\begin{theorem}[Complete Uniform $k=4$ Narrow-Window Theorem for All $x^\alpha$ and $r$-th Roots]
+(\texttt{rpow\_k4\_narrow\_window\_exact}, \texttt{rpow\_k4\_narrow\_window\_L3\_exact},
+\texttt{rth\_root\_k4\_narrow\_window\_exact}, \texttt{rth\_root\_k4\_narrow\_window\_L3\_exact}.)
+Let $\alpha \in (0, 1)$, and set $C_4(\alpha) := 6\alpha(1-\alpha)(2-\alpha)(3-\alpha)$.
+For all integers $m \ge 36$ and $L \ge 1$ with $L^4 \le m$ (and automatically for all $m \ge 1$
+and $L \ge 3$ with $L^4 \le m$), and all $a_1,a_2,a_3,a_4,b_1,b_2,b_3,b_4 \in [m, m+L] \cap \ZZ$
+with $\sum_{i=1}^4 a_i^\alpha \neq \sum_{j=1}^4 b_j^\alpha$,
+\begin{equation}\label{eq:rpow-k4-window}
+  C_4(\alpha)\,(m + L)^{\alpha - 4}
+  \;\le\;
+  \left|\sum_{i=1}^4 a_i^\alpha - \sum_{j=1}^4 b_j^\alpha\right|.
+\end{equation}
+In particular, for every integer $r \ge 2$ ($\alpha = 1/r$),
+\begin{equation}\label{eq:rth-k4-window}
+  \frac{6(r-1)(2r-1)(3r-1)}{r^4}\,(m + L)^{\frac{1}{r} - 4}
+  \;\le\;
+  \left|\sum_{i=1}^4 a_i^{1/r} - \sum_{j=1}^4 b_j^{1/r}\right|.
+\end{equation}
+This constant is sharp: for all $m \ge 1$ and $r \ge 2$ (\texttt{rth\_root\_k4\_upper\_sharp}),
+the witness $\{m,m+3,m+4,m+7\}$ vs.\ $\{m+1,m+1,m+6,m+6\}$ ($L=7$) satisfies
+\[
+  C_4(1/r)\,(m+7)^{\frac{1}{r}-4}
+  \;\le\;
+  \big(2(m+1)^{1/r} + 2(m+6)^{1/r}\big) - \big(m^{1/r}+(m+3)^{1/r}+(m+4)^{1/r}+(m+7)^{1/r}\big)
+  \;\le\;
+  C_4(1/r)\,m^{\frac{1}{r}-4}.
+\]
 \end{theorem}
 
-\begin{proof}[Proof idea]
-For~(1), \eqref{eq:quartic-shift} implies $P(b_j) < 0 < Q(a_i)$, confining $b_j \in (a_1,a_2) \cup (a_3,a_4)$;
-if all four $b_j$ lay in $(a_3,a_4)$ (or all in $(a_1,a_2)$), shifting by $a_3$ gives
-$\sum (b_j - a_3)^2 < (\sum (b_j - a_3))^2 \le (a_4 - a_3)^2 \le \sum (a_i - a_3)^2$, contradicting $p_2$.
-For~(2), construct the exact cubic Hermite interpolant $q$ matching $\varphi$ at $b_1 \le b_2 < b_3 \le b_4$
-(with derivative matching $q'(b_1)=\varphi'(b_1)$ when $b_1=b_2$ and $q'(b_3)=\varphi'(b_3)$ when $b_3=b_4$).
-For any $x \in (-\infty, b_1) \cup (b_2, b_3) \cup (b_4, \infty)$, setting
-$h(t) = \varphi(t) - q(t) - K\prod_{j=1}^4(t - b_j)$ with $K = (\varphi(x)-q(x))/\prod(x-b_j)$
-produces $5$ roots counted with multiplicity, so $4$ iterated applications of Rolle's theorem yield
-$\xi \in [A,B]$ with $\varphi^{(4)}(\xi) = 24 K$, forcing $K \le 0$ and hence $\varphi(a_i) \le q(a_i)$
-for all $i=1,2,3,4$. Summing and using $\sum q(a_i) = \sum q(b_j) = \sum \varphi(b_j)$ completes the proof.
+\begin{proof}[Proof outline]
+Write $a_i = m + u_i$, $b_j = m + v_j$ with $u_i, v_j \in [0, L]$, and scale out $m^\alpha$:
+\begin{itemize}
+  \item \emph{Case 1 ($\Delta p_1 = \Delta p_2 = \Delta p_3 = 0$, PTE-4):}
+  If $\Delta e_4 = 0$, the monic quartics $\prod(x-a_i)$ and $\prod(x-b_j)$ coincide, so the
+  multisets are identical, contradicting $\sum a_i^\alpha \neq \sum b_j^\alpha$.
+  Hence $|\Delta e_4| \ge 36$, and Rolle $4$-concavity gives~\eqref{eq:rpow-k4-window} directly.
+  \item \emph{Case 2 ($\Delta p_1 = \Delta p_2 = 0$, $\Delta p_3 \neq 0$):}
+  By $6 \mid \Delta p_3$, $|\Delta p_3| \ge 6$. Using $T_4 \le (1+t)^\alpha \le T_3$, the cubic
+  term has magnitude $\ge \alpha(1-\alpha)(2-\alpha) m^{\alpha-3}$, while the 4-term remainder is
+  $\le \frac{3-\alpha}{6}\alpha(1-\alpha)(2-\alpha)(L^4/m) m^{\alpha-3} \le \frac{1}{2}\alpha(1-\alpha)(2-\alpha) m^{\alpha-3}$.
+  Thus $|\Delta| \ge \frac{1}{2}\alpha(1-\alpha)(2-\alpha) m^{\alpha-3} \ge C_4(\alpha) m^{\alpha-4}$
+  since $m \ge 36 > 12(3-\alpha)$.
+  \item \emph{Case 3 ($\Delta p_1 = 0$, $\Delta p_2 \neq 0$):}
+  Since $u_i, v_j \in \{0,1\}$ would force $p_2 = p_1$, we must have $L \ge 2$, whence $2L^3 \le L^4 \le m$.
+  Also $2 \mid \Delta p_2$, so $|\Delta p_2| \ge 2$. Using $T_2 \le (1+t)^\alpha \le T_3$ gives
+  $|\Delta| \ge \frac{1}{3}\alpha(1-\alpha) m^{\alpha-2} \ge C_4(\alpha) m^{\alpha-4}$ since $m^2 \ge 36^2 > 108$.
+  \item \emph{Case 4 ($\Delta p_1 \neq 0$):}
+  $|\Delta p_1| \ge 1$. For $L = 1$, $u_i, v_j \in \{0,1\}$ gives $|\Delta| \ge (m+1)^\alpha - m^\alpha \ge \frac{1}{2}\alpha m^{\alpha-1}$.
+  For $L \ge 2$, $4L^2 \le L^4 \le m$ and $T_2 \le (1+t)^\alpha \le T_1$ again give $|\Delta| \ge \frac{1}{2}\alpha m^{\alpha-1} \ge C_4(\alpha) m^{\alpha-4}$ since $m^3 \ge 36^3 > 72$.
+\end{itemize}
+For $L \ge 3$, $L^4 \le m$ automatically implies $m \ge 81 \ge 36$.
 \end{proof}
 
-Applying Theorem~\ref{thm:quartic-interlacing} to $\varphi_\pm(t) = \pm t^{1/2} \pm \frac{15}{384} M^{-7/2} t^4$
-and handling the three non-PTE cases ($p_1 \neq$, $p_2 \neq$ with $2 \mid \Delta p_2$, and $p_3 \neq$
-with $6 \mid \Delta p_3$) via elementary alternating Taylor bounds on $\sqrt{1+x}$ yields our main
-narrow-window theorem:
-
-\begin{theorem}[Exact Uniform $k=4$ Narrow-Window Theorem]
-\label{thm:k4-narrow}
-(\texttt{k4\_narrow\_window\_exact\_45\_8}, \texttt{k4\_sqrt\_upper\_sharp\_45\_8}.)
-For all integers $m \ge 26$, $L \ge 1$ with $L^4 \le m$ (and automatically for all $m \ge 1$, $L \ge 7$
-with $L^4 \le m$), and all $a_1,\dots,a_4,b_1,\dots,b_4 \in [m, m+L] \cap \ZZ$ with
-$\sum \sqrt{a_i} \neq \sum \sqrt{b_j}$:
-\[
-  \frac{45}{8}(m+L)^{-7/2} \;\le\; \left|\sum_{i=1}^4 \sqrt{a_i} - \sum_{j=1}^4 \sqrt{b_j}\right|.
-\]
-Moreover, for all $m \ge 1$, the PTE-4 witness $\{m,m+3,m+4,m+7\}$ vs.\ $\{m+1,m+1,m+6,m+6\}$ ($L=7$) satisfies
-\[
-  \frac{45}{8}(m+7)^{-7/2} \;\le\; \bigl(2\sqrt{m+1}+2\sqrt{m+6}\bigr) - \bigl(\sqrt{m}+\sqrt{m+3}+\sqrt{m+4}+\sqrt{m+7}\bigr)
-  \;\le\; \frac{45}{8} m^{-7/2}.
-\]
-\end{theorem}
-
-\section{Pillar 2: Unified Exact Constants for All Real Powers $x^\alpha$ and $r$-th Roots}
-
-The Rolle $k$-convexity/$k$-concavity machinery is completely independent of $\alpha = 1/2$ and applies
-simultaneously to every real power $t \mapsto t^\alpha$ with $\alpha \in (0,1)$, with zero restriction on
-the window span $L$ for PTE pairs.
-
-\begin{theorem}[Unified Exact Two-Sided Real-Power Constants]
-\label{thm:rth-roots}
-(\texttt{rpow\_k2/k3/k4\_pte\_two\_sided}, \texttt{rth\_root\_k4\_pte\_exact}.)
-Let $\alpha \in (0, 1)$, $0 < m \le M$, and $k \in \{2, 3, 4\}$. For every integer PTE-$k$ pair
-$a, b \in ([m, M] \cap \ZZ)^k$ with $e_k(a) < e_k(b)$,
-\[
-  \frac{\prod_{j=0}^{k-1}|\alpha - j|}{(k-1)!}\,(e_k(b)-e_k(a))\,M^{\alpha-k}
-  \;\le\; \sum_{j=1}^k b_j^\alpha - \sum_{i=1}^k a_i^\alpha
-  \;\le\; \frac{\prod_{j=0}^{k-1}|\alpha - j|}{(k-1)!}\,(e_k(b)-e_k(a))\,m^{\alpha-k}.
-\]
-Combining with $c_{\mathrm{PTE}}(2) = 1$, $c_{\mathrm{PTE}}(3) = 4$, $c_{\mathrm{PTE}}(4) = 36$,
-the exact sharp two-sided constant for $r$-th roots ($\alpha = 1/r$, $r \ge 2$) at $k = 4$ is
-\[
-  C_4(1/r) \;=\; \frac{6(r-1)(2r-1)(3r-1)}{r^4},
-\]
-attained sharply by $\{m,m+3,m+4,m+7\}$ vs.\ $\{m+1,m+1,m+6,m+6\}$. In particular, for cube roots
-($r=3$), $C_2(1/3) = 2/9$, $C_3(1/3) = 20/27$, and $C_4(1/3) = 160/27$ (\texttt{cube\_root\_k4\_sharp\_160\_27}).
-\end{theorem}
-
-\section{Pillar 3: 4th-Moment Walsh--Hadamard Parseval Bounds \& Extremal Barriers}
-
-For $k = m + 1 \ge 2$ and $N := 2^m = 2^{k-1}$, let $A(\sigma) := u_0 + \sum_{i=1}^m \sigma_i u_i$ and
-$B(\tau) := v_0 + \sum_{i=1}^m \tau_i v_i$ ($\sigma, \tau \in \{\pm 1\}^m$) denote the half-signed sums
-for $u, v \in [0, 1]^k$ with equal sum $S = \sum u_i = \sum v_j > 0$. Setting $\tau_0 = (+,\dots,+)$
-(so $A(\tau_0) = B(\tau_0) = S$) and $I := \{\pm 1\}^m \setminus \{\tau_0\}$ ($|I| = N - 1$),
-the normalized Galois conjugate product is
-\[
-  \Phi_k(u, v) \;=\; (2S) \prod_{\tau \in I}(S^2 - B(\tau)^2) \prod_{\sigma \in I}(S^2 - A(\sigma)^2)
-  \prod_{\sigma \in I}\prod_{\tau \in I} |A(\sigma)^2 - B(\tau)^2|.
-\]
-
-\begin{theorem}[4th-Moment Walsh--Hadamard Parseval \& Interior Separation]
-\label{thm:parseval4}
-(\texttt{parseval\_4th\_sign\_sum}, \texttt{holder\_u4\_ge\_u2\_cube\_div\_s\_sq}, \texttt{interior\_separated\_parseval4\_master}.)
-Let $U_r := \sum u_j^r$, $V_r := \sum v_j^r$, $P_A := N U_2 - S^2$, $P_B := N V_2 - S^2$,
-$Q_A := N(3 U_2^2 - 2 U_4) - S^4$, $Q_B := N(3 V_2^2 - 2 V_4) - S^4$. Then:
+\begin{corollary}[Square Roots and Cube Roots]
+(\texttt{k4\_narrow\_window\_exact\_45\_8}, \texttt{k4\_narrow\_window\_L7\_exact\_45\_8},
+\texttt{cube\_root\_k4\_sharp\_160\_27}.)
 \begin{enumerate}
-  \item $\sum_{\tau \in \{\pm 1\}^m} A(\tau)^4 = N(3 U_2^2 - 2 U_4)$ and $U_2^3 \le S^2 U_4$.
-  \item Peeling off the peak $\tau_0$ yields the exact interior fourth-moment identity
+  \item For square roots ($\alpha = 1/2$), specialized alternating Taylor bounds tighten the
+  threshold from $m \ge 36$ to $m \ge 26$: for all $m \ge 26$, $L \ge 1$, $L^4 \le m$ (and
+  automatically for all $m \ge 1$, $L \ge 7$, $L^4 \le m$),
   \[
-    \sum_{\sigma \in I}\sum_{\tau \in I}\bigl(A(\sigma)^2 - B(\tau)^2\bigr)^2
-    \;=\; (N-1)(Q_A + Q_B) - 2 P_A P_B.
+    \frac{45}{8}\,(m+L)^{-7/2} \;\le\; \left|\sum_{i=1}^4 \sqrt{a_i} - \sum_{j=1}^4 \sqrt{b_j}\right|.
   \]
-  \item Applying AM--GM independently to the Row-$0$, Column-$0$, and Interior blocks yields
-  \[
-    \Phi_k(u,v)^2 \;\le\; (2S)^2
-      \left(\frac{N(S^2-V_2)}{N-1}\right)^{2(N-1)}
-      \left(\frac{N(S^2-U_2)}{N-1}\right)^{2(N-1)}
-      \left(\frac{(N-1)(Q_A+Q_B)-2P_AP_B}{(N-1)^2}\right)^{(N-1)^2}.
-  \]
+  This improves our prior non-sharp $k=4$ constant $5/64$ in~\cite{BesevicV3} by $72\times$.
+  \item For cube roots ($\alpha = 1/3$), the sharp uniform constant on all $m \ge 36$, $L^4 \le m$
+  (or $L \ge 3$, $L^4 \le m$) is $C_4(1/3) = 160/27$, with $C_2(1/3)=2/9$ and $C_3(1/3)=20/27$ on
+  PTE pairs.
 \end{enumerate}
+\end{corollary}
+
+\section{All-$k$ 4th-Moment Walsh--Hadamard Parseval Bounds and Extremal Collapses}
+
+Let $k \ge 2$, $N := 2^{k-1}$, and for $u, v \in [0, 1]^k$ with common sum $S = \sum u_i = \sum v_j > 0$,
+let $A_\sigma := u_0 + \sum_{i=1}^{k-1} \sigma_i u_i$ and $B_\tau := v_0 + \sum_{j=1}^{k-1} \tau_j v_j$
+for $\sigma, \tau \in \{\pm 1\}^{k-1}$, with $A_0 = B_0 = S$. The normalized conjugate norm product is
+\[
+  \Phi_k(u, v) \;:=\; 2S \prod_{\tau \neq 0} (S^2 - B_\tau^2) \prod_{\sigma \neq 0} (S^2 - A_\sigma^2)
+  \prod_{\sigma \neq 0} \prod_{\tau \neq 0} |A_\sigma^2 - B_\tau^2|.
+\]
+
+\begin{proposition}[Exact 2nd- and 4th-Moment Parseval Identities and Moment H\"older]
+(\texttt{parseval\_4th\_sign\_sum}, \texttt{holder\_u4\_ge\_u2\_cube\_div\_s\_sq},
+\texttt{interior\_sq\_diff\_parseval4\_identity}.)
+For all $m \in \NN$ and $z \in \RR^m$,
+\[
+  \sum_{\sigma \in \{\pm 1\}^m} \Big(\sum_{i=1}^m \sigma_i z_i\Big)^2 = 2^m \sum_{i=1}^m z_i^2,
+  \qquad
+  \sum_{\sigma \in \{\pm 1\}^m} \Big(\sum_{i=1}^m \sigma_i z_i\Big)^4 = 2^m \left(3\Big(\sum_{i=1}^m z_i^2\Big)^2 - 2\sum_{i=1}^m z_i^4\right).
+\]
+For $u \in [0,1]^k$ with $S = \sum u_i$, $U_2 = \sum u_i^2$, $U_4 = \sum u_i^4$, we have
+$U_2^3 \le S^2 U_4$, whence $3 U_2^2 - 2 U_4 \le 3 S^2 - 2 S$ for $S \ge 1$ and
+$3 U_2^2 - 2 U_4 \le S^4$ for $S \le 1$. Writing $P_A = N U_2 - S^2$ and
+$Q_A = N(3 U_2^2 - 2 U_4) - S^4$ (and similarly $P_B, Q_B$), the interior squared-difference sum is
+\[
+  \sum_{\sigma \neq 0} \sum_{\tau \neq 0} (A_\sigma^2 - B_\tau^2)^2 \;=\; (N-1)(Q_A + Q_B) - 2 P_A P_B.
+\]
+\end{proposition}
+
+\begin{theorem}[Interior-Separated 4th-Moment Parseval Universal Bound]
+(\texttt{interior\_separated\_parseval4\_master}, \texttt{pow\_mul\_cubic\_le},
+\texttt{interior\_parseval4\_univ\_bound}.)
+Let $k \ge 3$, $N = 2^{k-1}$, $A_k = N(N-1)$, $B_k = (N-1) + (N/k - 1)^2$,
+$P = 2 + 8(N-1) + (N-1)^2$, $Q = (N-1)^2$, and $c_1 = \frac{N(k-1)}{k(N-1)}$.
+For any $S_0 \ge 1$ and $w = \frac{3Q(B_k S_0^2 - A_k)}{P} > 0$, combining weighted AM--GM with the
+exact cubic SOS identity
+$2Q(B_k S_0^3 - A_k) - (P w S + Q(3 A_k S - 2 A_k - B_k S^3)) = Q B_k (S - S_0)^2 (S + 2 S_0) \ge 0$
+yields for all $u, v \in [0, 1]^k$ with common sum $S > 0$:
+\[
+  \Phi_k(u, v)^2 \;\le\; \max\left\{
+    4 c_1^{4(N-1)} 2^Q,\;
+    4 c_1^{4(N-1)} \left(\frac{2}{(N-1)^2}\right)^Q w^{-P}
+    \left(\frac{2Q(B_k S_0^3 - A_k)}{P + Q}\right)^{P + Q}
+  \right\}.
+\]
 \end{theorem}
 
-For $S \ge 1$, the elementary factored identity
-$S^2(3S^2 - 2S) - (3S^2 U_2^2 - 2U_2^3) = (S - U_2)[(S-1)(3S^2+3SU_2) + (S^2-U_2^2) + (SU_2-U_2^2)] \ge 0$
-yields $3U_2^2 - 2U_4 \le 3S^2 - 2S$ with zero calculus, reducing Theorem~\ref{thm:parseval4} to a
-single-variable product $S^P(3A_k S - 2A_k - B_k S^3)^Q$ bounded globally via weighted AM--GM and the
-exact cubic SOS identity $Q B_k (S - S_0)^2 (S + 2S_0) \ge 0$ (\texttt{pow\_mul\_cubic\_le}).
-
-\begin{corollary}[Certified Norm-Product Bounds Beating \texttt{BipartiteSOS}]
-(\texttt{k3/k4/k5\_interior\_parseval4\_bound}.)
-For all $u, v \in [0, 1]^k$ with equal positive sum $S$:
+\begin{corollary}[Certified $k = 3, 4, 5$ Norm-Product Bounds]
+(\texttt{k3\_interior\_parseval4\_bound}, \texttt{k4\_interior\_parseval4\_bound},
+\texttt{k5\_interior\_parseval4\_bound}.)
+Choosing $(S_0, w) = (\frac{51}{20}, \frac{22221}{3500})$ for $k=3$,
+$(\frac{167}{50}, \frac{3054366}{66875})$ for $k=4$, and
+$(\frac{429}{100}, \frac{52792317}{216875})$ for $k=5$ certifies:
 \begin{align*}
   \Phi_3(u, v) &\;\le\; 4.2 \times 10^9 && \text{($17.2\times$ sharper than \cite{BesevicV3}'s $7.25 \times 10^{10}$)}, \\
   \Phi_4(u, v) &\;\le\; 5.6 \times 10^{46} && \text{($2{,}510\times$ sharper than \cite{BesevicV3}'s $1.41 \times 10^{50}$)}, \\
@@ -316,7 +361,8 @@ For all $u, v \in [0, 1]^k$ with equal positive sum $S$:
 \end{corollary}
 
 \begin{theorem}[Exact 15-Factor and 127-Factor Extremal Collapses]
-(\texttt{phi3\_collapsed\_exact}, \texttt{phi4\_collapsed\_exact}, \texttt{phi4\_extremal\_barrier}.)
+(\texttt{phi3\_collapsed\_exact}, \texttt{phi3\_extremal\_barrier},
+\texttt{phi4\_collapsed\_exact}, \texttt{phi4\_extremal\_barrier}.)
 On the symmetric--boundary family $u=(s,\dots,s)$, $v=(ks-(k-1), 1,\dots,1)$:
 \begin{align*}
   \Phi_3(s,s,s;\, 3s-2,1,1) &\;=\; 3 \cdot 2^{38}\, s^7 (3s-1)^2 (3s-2)(2s-1)^6 (1-s)^9 (2-s)^3 \qquad (s \in [\tfrac{2}{3}, 1]),\\
@@ -324,47 +370,85 @@ On the symmetric--boundary family $u=(s,\dots,s)$, $v=(ks-(k-1), 1,\dots,1)$:
   &\qquad\quad \times (3s-1)^{12}(3s-2)^{12}(2-s)^{12}(3-s)^4 \qquad (s \in [\tfrac{3}{4}, 1]).
 \end{align*}
 Evaluating at $s_3 = 781/1000$ and $s_4 = 8184/10000$ certifies the lower barriers
-$\max \Phi_3 > 5979.85$ (true stationary value $5979.859457976716\dots$) and
-$\max \Phi_4 > 8.6937 \times 10^{22}$ (true stationary value $8.693788630986928\dots \times 10^{22}$
-at $s_4^* \approx 0.8183948680330561$).
+$\max \Phi_3 > 5979.85$ and $\max \Phi_4 > 8.6937 \times 10^{22}$
+(stationary value $\approx 8.69378863 \times 10^{22}$ at $s_4^* \approx 0.81839487$).
 \end{theorem}
 
-\section{Pillar 4: Exact Sharp Asymmetric $(p, q)$ Norm-Method Maxima}
+\section{Exact Sharp Asymmetric $(3, 2)$ and $(p, 1)$ Norm Maxima}
 
-\begin{theorem}[Sharp Asymmetric $(p,1)$ and $(3,2)$ Norm Constants]
-(\texttt{phi\_2\_1\_sharp\_max}, \texttt{phi\_3\_1\_sharp\_max}, \texttt{phi\_4\_1\_sharp\_max}, \texttt{phi\_3\_2\_bound\_1024}.)
-On the critical hypersurface $\Sigma_{p,q} = \{u \in [0,1]^p, v \in [0,1]^q : \sum u_i = \sum v_j\}$:
+On the critical hypersurface $\Sigma_{p,q} = \{u \in [0,1]^p, v \in [0,1]^q : \sum u_i = \sum v_j\}$,
+the asymmetric $(p,1)$ maxima ($p=2,3,4$) follow from direct AM--GM factorizations, while the
+$(3,2)$ case exhibits non-trivial sign-switching across $|(S - 2u_i)^2 - (v_1 - v_2)^2|$ and
+genuinely depends on the box constraints $u_i, v_j \in [0, 1]$.
+
+\begin{theorem}[Exact Global Maximum of $\Phi_{3,2}$ and $(p,1)$ Companions]
+(\texttt{phi\_3\_2\_sharp\_max}, \texttt{phi\_3\_2\_extremal\_witness},
+\texttt{phi\_2\_1\_sharp\_max}, \texttt{phi\_3\_1\_sharp\_max}, \texttt{phi\_4\_1\_sharp\_max}.)
+On $\Sigma_{p,q}$:
 \begin{enumerate}
-  \item $\max_{\Sigma_{2,1}} \Phi_{2,1} = 2$, attained at $(\tfrac{1}{2}, \tfrac{1}{2}; 1)$ (norm constant $1/2$).
-  \item $\max_{\Sigma_{3,1}} \Phi_{3,1} = \frac{1024}{729}$, attained at $(\tfrac{1}{3}, \tfrac{1}{3}, \tfrac{1}{3}; 1)$ (norm constant $729/1024$, $91.1\times$ over classical).
-  \item $\max_{\Sigma_{4,1}} \Phi_{4,1} = \frac{81}{128}$, attained at $(\tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4}; 1)$ (norm constant $128/81$, $51{,}780\times$ over $2^{15}$).
-  \item For $(3,2)$, $\Phi_{3,2}(u; v) \le 1024$ everywhere on $\Sigma_{3,2}$ ($>1.04 \times 10^6\times$ over $4^{15}$, $>2.9 \times 10^7\times$ over $5^{15}$),
-  with exact extremal witness $\Phi_{3,2}(\tfrac{2}{3}, \tfrac{2}{3}, \tfrac{2}{3}; 1, 1) = \frac{2^{25}}{3^{12}} \approx 63.1385836$.
+  \item For $(3,2)$, the exact global maximum of the 15-factor conjugate product
+  \[
+    \Phi_{3,2}(u_1,u_2,u_3;\, v_1,v_2)
+    \;=\; 2S (4v_1 v_2) \prod_{i=1}^3 \Big(4 u_i(S - u_i)\big|(S - 2u_i)^2 - (v_1 - v_2)^2\big|\Big)
+  \]
+  is $\max_{\Sigma_{3,2}} \Phi_{3,2} = \frac{2^{25}}{3^{12}} \approx 63.1385836$,
+  attained with equality at $(\tfrac{2}{3}, \tfrac{2}{3}, \tfrac{2}{3}; 1, 1)$.
+  \item For $(p,1)$ ($p=2,3,4$), the exact global maxima are $\max_{\Sigma_{2,1}} \Phi_{2,1} = 2$
+  at $(\tfrac{1}{2},\tfrac{1}{2}; 1)$, $\max_{\Sigma_{3,1}} \Phi_{3,1} = \frac{1024}{729}$ at
+  $(\tfrac{1}{3},\tfrac{1}{3},\tfrac{1}{3}; 1)$, and $\max_{\Sigma_{4,1}} \Phi_{4,1} = \frac{81}{128}$
+  at $(\tfrac{1}{4},\tfrac{1}{4},\tfrac{1}{4},\tfrac{1}{4}; 1)$.
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[Proof sketch for $(3,1)$, $(4,1)$, and $(3,2)$]
-For $(3,1)$ with $v = u_1+u_2+u_3 \in [0,1]$, $\Phi_{3,1} = 2^7 v (u_1 u_2 u_3)(u_1+u_2)(u_1+u_3)(u_2+u_3)
-\le 2^7 v (v/3)^3 (2v/3)^3 = \frac{1024}{729}v^7 \le \frac{1024}{729}$.
-For $(4,1)$ with $v = \sum_{i=1}^4 u_i \in [0,1]$,
-$\Phi_{4,1} = 2^{15} v (\prod u_i)(\prod(v-u_i))(\prod_{i<j}(u_i+u_j)) \le 2^{15} v (v/4)^4 (3v/4)^4 (v/2)^6 = \frac{81}{128}v^{15} \le \frac{81}{128}$.
-For $(3,2)$ with $S = \sum u_i = v_1+v_2 \in [0,2]$ and $d = v_1 - v_2$, we have
-$4 u_i(S - u_i)|(S - 2u_i)^2 - d^2| \le \max((S^2-d^2)^2/4, S^2 d^2)$ and $S|d| \le S(2-S) \le 1$,
-giving $\Phi_{3,2} \le 2S(S^2-d^2)\max((S^2-d^2)^2/4, 1)^3 \le \max(16, 2\cdot 2\cdot 4^7/64) = 1024$.
+\begin{proof}[Proof of item (1)]
+Set $S = u_1+u_2+u_3 = v_1+v_2 \in [0,2]$ and $d = |v_1 - v_2| \ge 0$, so $4v_1v_2 = S^2 - d^2$,
+$d \le S$, and $S + d = 2\max(v_1, v_2) \le 2$. Two elementary inequalities follow from
+$S + d \le 2$: $S d \le S(2-S) \le 1$, and
+$32 - 27 S^2 d \ge 32 - 27 S^2(2-S) = (3S-4)^2(3S+2) \ge 0$, so $S^2 d \le \frac{32}{27}$.
+
+\emph{Case A ($2u_i \le S$ for all $i$).}
+Set $t_i = S - 2u_i \ge 0$ ($\sum t_i = S$). By 3-variable AM--GM,
+$\prod_{i=1}^3 4u_i(S-u_i) \le 64(S/3)^3(2S/3)^3 = \frac{512}{729}S^6$, so
+$\Phi_{3,2} \le \frac{1024}{729} S^9 \prod_{i=1}^3 |t_i^2 - d^2|$.
+\begin{itemize}
+  \item If all $t_i \ge d$: $\prod |t_i^2 - d^2| \le (t_1t_2t_3)^2 \le S^6/729$, giving
+  $\Phi_{3,2} \le \frac{2^{10}}{3^{12}} S^{15} \le \frac{2^{25}}{3^{12}}$.
+  \item If exactly one $t_i < d$ (say $t_3 < d \le t_1, t_2$):
+  $|t_3^2 - d^2| \le d^2$ and $|t_1^2-d^2||t_2^2-d^2| \le t_1^2 t_2^2 \le S^4/16$, giving
+  $\Phi_{3,2} \le \frac{64}{729} S^9 (S^2 d)^2 \le \frac{64}{729}\cdot 2^9 \cdot (\frac{32}{27})^2 = \frac{2^{25}}{3^{12}}$.
+  \item If at least two $t_i < d$ (say $t_2, t_3 < d$):
+  $|t_2^2 - d^2||t_3^2 - d^2| \le d^4$ and $|t_1^2 - d^2| \le S^2$, giving
+  $\Phi_{3,2} \le \frac{1024}{729} S^3 (S^2 d)^4 \le \frac{1024}{729}\cdot 8 \cdot (\frac{32}{27})^4 = \frac{2^{33}}{3^{18}} < \frac{2^{25}}{3^{12}}$.
+\end{itemize}
+
+\emph{Case B ($2u_i > S$ for some $i$, WLOG $2u_1 > S$).}
+Set $r := u_2 + u_3 = S - u_1 \in [0, S/2)$, so $r < u_1 \le 1$ and $S - r/2 = u_1 + r/2 \le 3/2$.
+Then $4u_1(S-u_1) \le 4r$, $16 u_2 u_3 (S-u_2)(S-u_3) \le 4 r^2 (S-r/2)^2 \le 9 r^2$, and
+$2S(S^2-d^2) \le 2S^3$, giving prefactor $\le 72 S^3 r^3$. Moreover, since
+$(S - 2u_2) + (S - 2u_3) = 2u_1 \le 2$ and $S d \le 1$, we always have
+$|(S - 2u_2)^2 - d^2|\,|(S - 2u_3)^2 - d^2| \le \max(u_1^4, S^2 d^2) \le 1$.
+\begin{itemize}
+  \item If $d \le u_1 - r$: $|(S - 2u_1)^2 - d^2| \le (u_1 - r)^2 \le (1 - r)^2$. Using the
+  identity $108 - 3125 r^3(1-r)^2 = (5r-3)^2(125r^2(1-r)+25r(1-r)+15r+12) \ge 0$, we obtain
+  $\Phi_{3,2} \le 72 \cdot 8 \cdot r^3(1-r)^2 \le \frac{62208}{3125} \approx 19.91 < \frac{2^{25}}{3^{12}}$.
+  \item If $d > u_1 - r$: $|(S - 2u_1)^2 - d^2| \le d^2$ and $r^3 \le S^3/8$, giving
+  $\Phi_{3,2} \le 72 S^3 \cdot \frac{S^3}{8} \cdot d^2 = 9 S^2 (S^2 d)^2 \le 36 \cdot (\frac{32}{27})^2 = \frac{4096}{81} \approx 50.57 < \frac{2^{25}}{3^{12}}$.
+\end{itemize}
 \end{proof}
 
 \section{Lean 4.36.0 Formalization and Independent Verification}
 
 All theorems in Sections~2--5 are formally proved in Lean~4.36.0 (\texttt{SSRExact}, 7~modules,
-44~exported main theorems in \texttt{check\_axioms.lean}):
+48~audited main theorems in \texttt{check\_axioms.lean}):
 \texttt{PTE4Divisibility.lean}, \texttt{QuarticInterlacing.lean}, \texttt{RthRootsExact.lean},
 \texttt{K4NarrowExact.lean}, \texttt{Parseval4thMoment.lean}, \texttt{AsymmetricExact.lean},
 and \texttt{Phi4Extremizer.lean}. Automated kernel checks confirm zero \texttt{sorry}, zero
 \texttt{admit}, zero \texttt{native\_decide}, and strictly standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]}. An independent zero-dependency Python verifier
-(\texttt{verifier/verify\_all.py}) re-checks all exact rational certificates and 80-digit bounds.
+(\texttt{verifier/verify\_all.py}) re-checks all exact rational certificates, 80-digit witness
+bounds, brute-force narrow windows for $r=2,3,4$, and the $(3,2)$ global maximum.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{BesevicV3}
 I.~Besevic,
@@ -379,28 +463,39 @@ Enseign.\ Math.\ (2) \textbf{40} (1994), 3--27.
 
 \bibitem{Cheng2006}
 Q.~Cheng,
-\emph{On the ultimate complexity factor of the sum of square roots problem},
-in MFCS~2006, LNCS \textbf{4162}, Springer (2006), 241--252; \texttt{arXiv:cs/0603002}.
+\emph{On comparing sums of square roots of small integers},
+in MFCS~2006, LNCS \textbf{4162}, Springer (2006), 250--255;
+\href{https://arxiv.org/abs/cs/0603002}{\texttt{arXiv:cs/0603002}}.
 
 \bibitem{ChengLi2011}
 Q.~Cheng and Y.~Li,
 \emph{On the minimum gap between sums of square roots of small integers},
 Theoret.\ Comput.\ Sci.\ \textbf{412} (2011), 5458--5465.
 
-\bibitem{ChengMengSunChen2010}
-Q.~Cheng, X.~Meng, C.~Sun, and J.~Chen,
-\emph{Bounding the sum of square roots via lattice reduction},
-Math.\ Comp.\ \textbf{79} (2010), 1109--1122.
+\bibitem{CMSV2023}
+D.~Coppersmith, M.~J.~Mossinghoff, D.~Scheinerman, and J.~VanderKam,
+\emph{Ideal solutions in the Prouhet--Tarry--Escott problem},
+\href{https://arxiv.org/abs/2304.11254}{\texttt{arXiv:2304.11254}}, 2023.
+
+\bibitem{Kleiman1975}
+H.~Kleiman,
+\emph{On the Tarry--Escott problem},
+J.\ Number Theory \textbf{7} (1975), 399--404.
 
 \bibitem{QianWang2006}
 J.~Qian and C.~A.~Wang,
 \emph{How much precision is needed to compare two sums of square roots of integers?},
-Inform.\ Process.\ Lett.\ \textbf{100} (2006), 194--198 (also ISORA~2006).
+Inform.\ Process.\ Lett.\ \textbf{100} (2006), 194--198.
+
+\bibitem{ReesSmyth1990}
+E.~Rees and C.~Smyth,
+\emph{On the constant in the Tarry--Escott problem},
+C.\ R.\ Math.\ Rep.\ Acad.\ Sci.\ Canada \textbf{12} (1990), 47--50.
 
 \bibitem{Steinerberger2024}
 S.~Steinerberger,
-\emph{On the sum of square roots of integers},
-preprint, 2024.
+\emph{Sums of square roots that are close to an integer},
+\href{https://arxiv.org/abs/2401.10152}{\texttt{arXiv:2401.10152}}, 2024.
 
 \end{thebibliography}
 

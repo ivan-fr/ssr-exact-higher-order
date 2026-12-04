@@ -16,8 +16,8 @@ conjugate norm product `Φ_k(u, v)` along the symmetric–boundary extremal fami
    `Φ₄(s, s, s, s; 4s - 3, 1, 1, 1) = 2¹⁵⁹ · 3⁹ · s¹⁵ (4s - 1)³ (2s - 1)²¹ (4s - 3) (1 - s)³⁴ (3 - 2s)⁶ (3s - 1)¹² (3s - 2)¹² (2 - s)¹² (3 - s)⁴`.
    Certified extremal barrier **`phi4_extremal_barrier`**:
    `Φ₄(8184/10000, ..., 1) > 8.6937 × 10²²` (exact stationary value `8.693788630986928... × 10²²`
-   at `s* = 0.81839486803305607173...`, proving that ANY `k = 4` norm-method upper bound on `Φ₄`
-   MUST exceed `8.6937 × 10²²`!).
+   at `s* = 0.81839486803305607173...`, showing that any `k = 4` norm-method upper bound on `Φ₄`
+   must exceed `8.6937 × 10²²`.
 -/
 
 namespace SSRExact

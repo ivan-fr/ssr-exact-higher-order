@@ -22,6 +22,10 @@ import SSRExact
 #print axioms SSRExact.rth_root_k4_pte_exact
 #print axioms SSRExact.rth_root_k4_upper_sharp
 #print axioms SSRExact.cube_root_k4_sharp_160_27
+#print axioms SSRExact.rpow_k4_narrow_window_exact
+#print axioms SSRExact.rpow_k4_narrow_window_L3_exact
+#print axioms SSRExact.rth_root_k4_narrow_window_exact
+#print axioms SSRExact.rth_root_k4_narrow_window_L3_exact
 
 -- Pillar 3: All-k 4th-Moment Walsh-Hadamard Parseval & Interior-Separated Bounds
 #print axioms SSRExact.parseval_2nd_sign_sum
@@ -45,7 +49,7 @@ import SSRExact
 #print axioms SSRExact.phi_3_1_witness
 #print axioms SSRExact.phi_4_1_sharp_max
 #print axioms SSRExact.phi_4_1_witness
-#print axioms SSRExact.phi_3_2_bound_1024
+#print axioms SSRExact.phi_3_2_sharp_max
 #print axioms SSRExact.phi_3_2_extremal_witness
 #print axioms SSRExact.phi3_collapsed_exact
 #print axioms SSRExact.phi3_extremal_barrier

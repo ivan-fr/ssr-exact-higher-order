@@ -4,31 +4,29 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic
 
 /-!
-# All-`k` 4th-Moment Walsh–Hadamard Parseval & Interior-Separated Product Bounds
+# All-`k` 4th-Moment Walsh–Hadamard Parseval and Interior-Separated Product Bounds
 
-This module proves the **exact 4th-moment Walsh–Hadamard Parseval identity** and the
-**Interior-Separated 4th-Moment Parseval Bound** on the conjugate norm product `Φ_k(u, v)`
-for ALL `k ≥ 2`, strictly beating the `BipartiteSOS` bound `2 e (3k/2)^(4^(k-1) - 1/2)`
-of `ssr-k3-lower-bounds-v3` at `k = 3, 4, 5, 6` by up to **`10^{7.58}×`** (elementary
-1-variable closed form) and up to **`10^{17.13}×`** (3-variable master inequality):
+This module proves the 4th-moment Walsh–Hadamard Parseval identity and the interior-separated
+4th-moment Parseval bound on the normalized Galois conjugate norm product `Φ_k(u, v)`
+for all `k ≥ 2`, improving the constant of the `BipartiteSOS` bound
+`2 e (3k/2)^(4^(k-1) - 1/2)` in `ssr-k3-lower-bounds-v3` (with the Galois norm-method
+exponent `2^(2k-1) - 1` unchanged):
 
-1. **`parseval_2nd_sign_sum` & `parseval_4th_sign_sum`**: For ALL `m : ℕ` and `z : Fin m → ℝ`:
+1. **`parseval_2nd_sign_sum` and `parseval_4th_sign_sum`**: For all `m : ℕ` and `z : Fin m → ℝ`:
    - `∑_{σ : Fin m → Bool} (∑_i s(σ_i) z_i)^2 = 2^m · ∑_i z_i^2`,
    - `∑_{σ : Fin m → Bool} (∑_i s(σ_i) z_i)^4 = 2^m · (3 (∑_i z_i^2)^2 - 2 ∑_i z_i^4)`.
-2. **`parseval_2nd_half_sign_sum` & `parseval_4th_half_sign_sum`**: Half-sum versions fixing `u 0`
+2. **`parseval_2nd_half_sign_sum` and `parseval_4th_half_sign_sum`**: Half-sum versions fixing `u 0`
    positive (`2^(k-1)` terms, `k = m + 1`).
-3. **`holder_u4_ge_u2_cube_div_s_sq`**: For all `u_i ≥ 0`: `(∑ u_i^2)^3 ≤ (∑ u_i)^2 (∑ u_i^4)`.
-4. **`interior_sq_diff_parseval4_identity`**: Peeling off the diagonal peak `A_0 = B_0 = S`:
+3. **`holder_u4_ge_u2_cube_div_s_sq`**: For all `u_i ≥ 0`, `(∑ u_i^2)^3 ≤ (∑ u_i)^2 (∑ u_i^4)`.
+4. **`interior_sq_diff_parseval4_identity`**: Separating the diagonal peak `A_0 = B_0 = S`:
    `∑_{σ ≠ 0} ∑_{τ ≠ 0} (A_σ^2 - B_τ^2)^2 = (N - 1)(Q_A + Q_B) - 2 P_A P_B`,
    where `P_A = N U_2 - S^2` and `Q_A = N (3 U_2^2 - 2 U_4) - S^4`.
-5. **`interior_separated_parseval4_master`**: Exact 3-block AM–GM bound separating Row-0, Col-0,
+5. **`interior_separated_parseval4_master`**: 3-block AM–GM bound separating Row-0, Col-0,
    and the `(N - 1)^2` interior factors `|A_σ^2 - B_τ^2|`.
-6. **`interior_parseval4_cubic_amgm_bound`**: Zero-calculus cubic-tangent AM–GM certificate
-   yielding explicit universal upper bounds strictly beating `ssr-k3-lower-bounds-v3`'s
-   `BipartiteSOS` bound at `k = 3` (`< 4.2 × 10^9` vs `7.36 × 10^{10}`),
-   `k = 4` (`< 5.6 × 10^{46}` vs `1.40 × 10^{50}`, **`> 2,500×` sharper**),
-   `k = 5` (`< 5.6 × 10^{216}` vs `5.26 × 10^{224}`, **`> 9.4 × 10^7×` sharper**),
-   and `k = 6` (`< 1.2 × 10^{975}` vs `2.52 × 10^{977}`, **`> 210×` sharper**)!
+6. **`interior_parseval4_univ_bound`** and explicit corollaries:
+   - `k3_interior_parseval4_bound`: `Φ₃ ≤ 4.2 × 10^9` (vs `7.25 × 10^{10}` in `v3`, `17.2×`),
+   - `k4_interior_parseval4_bound`: `Φ₄ ≤ 5.6 × 10^{46}` (vs `1.41 × 10^{50}` in `v3`, `2,510×`),
+   - `k5_interior_parseval4_bound`: `Φ₅ ≤ 8.0 × 10^{216}` (vs `2.06 × 10^{224}` in `v3`, `2.57 × 10^7×`).
 -/
 
 namespace SSRExact
@@ -803,9 +801,9 @@ theorem interior_parseval4_univ_bound {m : ℕ} (hm : 2 ≤ m) (u v : Fin (m + 1
       _ = 4 * c1 ^ (4 * (2 ^ m - 1)) * (2 / (N - 1) ^ 2) ^ Q * (w ^ P)⁻¹ *
             (2 * (Q : ℝ) * (Bk * S0 ^ 3 - Ak) / ((P : ℝ) + Q)) ^ (P + Q) := by ring
 
-/-- **EXPLICIT `k = 3` INTERIOR-PARSEVAL-4 COROLLARY (`18×` SHARPER THAN `v3` `BipartiteSOS`!)**:
-    For ALL `u, v ∈ [0, 1]³` with equal sum `S > 0`:
-      `Φ₃(u, v) ≤ 4.1 × 10⁹`  (vs `v3` `BipartiteSOS` `2e · 4.5^(15.5) ≈ 7.36 × 10¹⁰`!). -/
+/-- Explicit `k = 3` interior-Parseval-4 bound:
+    for all `u, v ∈ [0, 1]³` with equal sum `S > 0`, `Φ₃(u, v) ≤ 4.2 × 10⁹`
+    (compared to `2e · 4.5^(15.5) ≈ 7.25 × 10¹⁰` from `BipartiteSOS`). -/
 theorem k3_interior_parseval4_bound (u v : Fin 3 → ℝ)
     (hu0 : ∀ j, 0 ≤ u j) (hu1 : ∀ j, u j ≤ 1) (hv0 : ∀ j, 0 ≤ v j) (hv1 : ∀ j, v j ≤ 1)
     (hS : ∑ j : Fin 3, u j = ∑ j : Fin 3, v j) (hSpos : 0 < ∑ j : Fin 3, u j) :
@@ -819,9 +817,9 @@ theorem k3_interior_parseval4_bound (u v : Fin 3 → ℝ)
     · norm_num
   exact le_of_sq_le_sq hsq (by norm_num)
 
-/-- **EXPLICIT `k = 4` INTERIOR-PARSEVAL-4 COROLLARY (`> 2,500×` SHARPER THAN `v3` `BipartiteSOS`!)**:
-    For ALL `u, v ∈ [0, 1]⁴` with equal sum `S > 0`:
-      `Φ₄(u, v) ≤ 5.6 × 10⁴⁶`  (vs `v3` `BipartiteSOS` `2e · 6^(63.5) ≈ 1.40 × 10⁵⁰`!). -/
+/-- Explicit `k = 4` interior-Parseval-4 bound:
+    for all `u, v ∈ [0, 1]⁴` with equal sum `S > 0`, `Φ₄(u, v) ≤ 5.6 × 10⁴⁶`
+    (compared to `2e · 6^(63.5) ≈ 1.41 × 10⁵⁰` from `BipartiteSOS`). -/
 theorem k4_interior_parseval4_bound (u v : Fin 4 → ℝ)
     (hu0 : ∀ j, 0 ≤ u j) (hu1 : ∀ j, u j ≤ 1) (hv0 : ∀ j, 0 ≤ v j) (hv1 : ∀ j, v j ≤ 1)
     (hS : ∑ j : Fin 4, u j = ∑ j : Fin 4, v j) (hSpos : 0 < ∑ j : Fin 4, u j) :
@@ -870,9 +868,9 @@ theorem k4_interior_parseval4_bound (u v : Fin 4 → ℝ)
         _ ≤ ((56 : ℝ) * 10 ^ 45) ^ 2 := hbase
   exact le_of_sq_le_sq hsq (by norm_num)
 
-/-- **EXPLICIT `k = 5` INTERIOR-PARSEVAL-4 COROLLARY (`> 9 × 10⁷×` SHARPER THAN `v3` `BipartiteSOS`!)**:
-    For ALL `u, v ∈ [0, 1]⁵` with equal sum `S > 0`:
-      `Φ₅(u, v) ≤ 6 × 10²¹⁶`  (vs `v3` `BipartiteSOS` `2e · 7.5^(255.5) ≈ 5.26 × 10²²⁴`!). -/
+/-- Explicit `k = 5` interior-Parseval-4 bound:
+    for all `u, v ∈ [0, 1]⁵` with equal sum `S > 0`, `Φ₅(u, v) ≤ 8.0 × 10²¹⁶`
+    (compared to `2e · 7.5^(255.5) ≈ 2.06 × 10²²⁴` from `BipartiteSOS`). -/
 theorem k5_interior_parseval4_bound (u v : Fin 5 → ℝ)
     (hu0 : ∀ j, 0 ≤ u j) (hu1 : ∀ j, u j ≤ 1) (hv0 : ∀ j, 0 ≤ v j) (hv1 : ∀ j, v j ≤ 1)
     (hS : ∑ j : Fin 5, u j = ∑ j : Fin 5, v j) (hSpos : 0 < ∑ j : Fin 5, u j) :
